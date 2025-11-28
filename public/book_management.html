@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* FORM SECTION */
+        .form-section {
+            background: #ffffff;
+            padding: 25px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            flex: 1;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #007BFF;
+            outline: none;
+        }
+
+        button.btn-submit,
+        button.btn-clear {
+            padding: 12px 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.btn-submit {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        button.btn-submit:hover {
+            background-color: #0056b3;
+        }
+
+        button.btn-clear {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        button.btn-clear:hover {
+            background-color: #5a6268;
+        }
+
+        /* SEARCH */
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-btn {
+            padding: 12px 16px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .search-clear {
+            padding: 12px 16px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-clear:hover {
+            background-color: #5a6268;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-edit {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #218838;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        /* PAGINATION */
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .pagination button.active {
+            background-color: #007BFF;
+            color: white;
+            border-color: #007BFF;
+        }
+
+        .pagination button:hover {
+            background-color: #f0f0f0;
+        }
+        .logout {
+            background-color: red !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <h1>Book Management System</h1>
+        <button class="logout-btn logout">Logout</button>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-section">
+        <h3>Add / Update Book</h3>
+
+        <input type="hidden" id="bookId">
+
+        <div class="form-row">
+            <input type="text" id="name" placeholder="Book Name">
+            <input type="number" id="price" placeholder="Price">
+            <input type="text" id="author" placeholder="Author">
+            <input type="text" id="category" placeholder="Category">
+        </div>
+
+        <div class="form-row">
+            <button class="btn-submit" id="sumbit" onclick="saveBook()">Submit</button>
+            <button class="btn-clear" onclick="clearForm()">Clear</button>
+        </div>
+    </div>
+
+    <!-- Search -->
+       <div class="search-section">
+        <input id="searchInput" placeholder="Search book name..." value="">
+        <button class="search-btn" onclick="searchAndRender()">Search</button>
+        <button class="search-clear" onclick="clearSearchInput()">Clear</button>
+    </div>
+
+    <!-- Table -->
+    <table id="booksTable">
+        <thead>
+            <tr>
+                <th style="text-align: start;border: 1px solid black;">Name</th>
+                <th style="text-align: start;border: 1px solid black;">Price</th>
+                <th style="text-align: start;border: 1px solid black;">Author</th>
+                <th style="text-align: start;border: 1px solid black;">Category</th>
+                <th style="text-align: start;border: 1px solid black;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="bookarr">
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+
+    <script>
+
+        let allBooks = [];
+        let currentPage = 1;
+        const rowsPerPage = 5;
+        // save book
+        async function saveBook() {
+            const obj = {
+                name: document.getElementById("name").value,
+                price: document.getElementById("price").value,
+                author: document.getElementById("author").value,
+                category: document.getElementById("category").value,
+            }
+
+
+            try {
+                const posturl = "/save-book";
+                const postmethod = "POST";
+
+                const docId = document.getElementById("bookId").value;
+                if (docId) {
+                    obj._id = docId
+                }
+                const editurl = `/update-book?id=${docId}`;
+                const editmethod = "PUT";
+                JSON.stringify(obj);
+                const response = await fetch(docId ? editurl : posturl, {
+                    method: docId ? editmethod : postmethod,
+                    headers: {
+                        "content-type": "application/json"
+                    }, body: JSON.stringify(obj)
+                });
+                if (response) {
+                    console.log("response", response)
+                }
+            } catch (error) {
+                console.log("error while save data", error)
+            }
+            clearForm();
+            getBooks();
+        }
+
+        async function getBooks(search = "") {
+            try {
+                const body = document.getElementById("bookarr")
+                body.innerHTML = "";
+                const url = new URLSearchParams();
+                url.set("currentpage", currentPage);
+                url.set("recordperpage", rowsPerPage);
+                url.set("search", search)
+                const response = await fetch(`/get-book?${url.toString()}`, { method: 'GET' });
+                const data = await response.json();
+                const bookArr = data.data;
+                console.log('bookArr', bookArr)
+                if (bookArr) {
+                    bookArr.forEach(element => {
+                        const createtr = document.createElement("tr");
+                        const body = document.getElementById("bookarr")
+                        createtr.innerHTML = `
+                            <td style="border: 1px solid black;">${element.name}</td>
+                            <td style="border: 1px solid black;">${element.price}</td>
+                            <td style="border: 1px solid black;">${element.author}</td>
+                            <td style="border: 1px solid black;">${element.category}</td>
+                             <td style="border: 1px solid black;">
+                                <button onclick="updateBook('${element._id}')">Edit</button>
+                                <button onclick="deleteBook('${element._id}')">Delete</button>    
+                            </td>
+                        `
+                        body.appendChild(createtr)
+                    });
+                    renderPagination(data.count)
+                }
+            } catch (error) {
+                console.log("error while save data", error)
+            }
+        }
+
+        async function updateBook(docId) {
+            try {
+                console.log("docid", docId);
+                const id = docId;
+                const response = await fetch(`/get-book?id=${id}`,
+                    { method: "GET" }
+                );
+                const data = await response.json();
+                console.log("data", data.data)
+                const book = data.data;
+                if (book) {
+                    document.getElementById("name").value = book.name
+                    document.getElementById("price").value = book.price,
+                        document.getElementById("author").value = book.author,
+                        document.getElementById("category").value = book.category
+                    document.getElementById("bookId").value = book._id
+                }
+                document.getElementById('sumbit').innerText = "Update";
+            } catch (error) {
+                console.log("error while getting data", error)
+            }
+
+        }
+
+        function clearForm() {
+            document.getElementById("name").value = "";
+            document.getElementById("price").value = "";
+            document.getElementById("author").value = "";
+            document.getElementById("category").value = "";
+            document.getElementById("bookId").value = "";
+            document.getElementById('sumbit').innerText = "Submit";
+        }
+
+        async function deleteBook(docId) {
+            console.log("docId", docId)
+            try {
+                const id = docId;
+                const response = await fetch(`/delete-book?id=${id}`, {
+                    method: "DELETE"
+                });
+                if (response) {
+                    console.log("response", response)
+                }
+            } catch (error) {
+                console.log("error while delete", error)
+            }
+            getBooks();
+        }
+
+        async function searchAndRender() {
+            const searchedvalue = document.getElementById("searchInput").value;
+            if (searchedvalue.length) {
+                console.log(searchedvalue)
+                getBooks(searchedvalue)
+            }
+        };
+
+        function clearSearchInput() {
+            document.getElementById("searchInput").value = "";
+            getBooks()
+        }
+
+        function renderPagination(totalItems) {
+            const container = document.getElementById("pagination");
+            container.innerHTML = "";
+
+            const totalPages = Math.ceil(totalItems / rowsPerPage);
+            const windowSize = 2; // Number of pages to show before and after current
+            let startPage = Math.max(1, currentPage - windowSize);
+            let endPage = Math.min(totalPages, currentPage + windowSize);
+
+            // Previous button
+            const prevBtn = document.createElement("button");
+            prevBtn.innerText = "Prev";
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    getBooks(document.getElementById("searchInput").value);
+                }
+            };
+            container.appendChild(prevBtn);
+
+            // First page + ellipsis
+            if (startPage > 1) {
+                const firstBtn = document.createElement("button");
+                firstBtn.innerText = "1";
+                firstBtn.onclick = () => {
+                    currentPage = 1;
+                    getBooks(document.getElementById("searchInput").value);
+                };
+                container.appendChild(firstBtn);
+
+                if (startPage > 2) {
+                    const dots = document.createElement("span");
+                    dots.innerText = "...";
+                    container.appendChild(dots);
+                }
+            }
+
+            // Middle pages
+            for (let i = startPage; i <= endPage; i++) {
+                const btn = document.createElement("button");
+                btn.innerText = i;
+                btn.style.background = i === currentPage ? "lightblue" : "white";
+                btn.onclick = () => {
+                    currentPage = i;
+                    getBooks(document.getElementById("searchInput").value);
+                };
+                container.appendChild(btn);
+            }
+
+            // Last page + ellipsis
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const dots = document.createElement("span");
+                    dots.innerText = "...";
+                    container.appendChild(dots);
+                }
+                const lastBtn = document.createElement("button");
+                lastBtn.innerText = totalPages;
+                lastBtn.onclick = () => {
+                    currentPage = totalPages;
+                    getBooks(document.getElementById("searchInput").value);
+                };
+                container.appendChild(lastBtn);
+            }
+
+            const nextBtn = document.createElement("button");
+            nextBtn.innerText = "Next";
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    getBooks(document.getElementById("searchInput").value);
+                }
+            };
+            container.appendChild(nextBtn);
+        }
+
+        document.querySelector('.logout-btn').addEventListener('click', async () => {
+            try {
+                await fetch('/logout', { method: 'DELETE' }); // call API to delete session
+                window.location.href = '/'; // redirect after session deletion
+            } catch (err) {
+                console.error('Logout failed', err);
+            }
+        });
+
+        getBooks();
+
+    </script>
+
+</body>
+
+</html>
